@@ -10,6 +10,7 @@ class AssistantTemplate {
     required this.instructions,
     required this.temperature,
     required this.tools,
+    this.searchEnabled = false,
   });
 
   final String id;
@@ -18,6 +19,7 @@ class AssistantTemplate {
   final String instructions;
   final double temperature;
   final List<String> tools;
+  final bool searchEnabled;
 
   Assistant instantiate(String id) => Assistant(
     id: id,
@@ -25,6 +27,7 @@ class AssistantTemplate {
     instructions: instructions,
     temperature: temperature,
     tools: tools,
+    searchEnabled: searchEnabled,
   );
 }
 
@@ -40,7 +43,8 @@ const assistantTemplates = <AssistantTemplate>[
         'solving technical or mathematical problems, verify calculations '
         'precisely and explain trade-offs clearly.',
     temperature: 0.7,
-    tools: ['clock', 'calculator', 'unit_converter', 'web_search'],
+    tools: ['clock', 'calculator', 'unit_converter'],
+    searchEnabled: true,
   ),
   AssistantTemplate(
     id: 'code_architect',
@@ -64,7 +68,8 @@ const assistantTemplates = <AssistantTemplate>[
         'check numerical claims with the calculator, and cite returned source '
         'URLs whenever web search is used.',
     temperature: 0.3,
-    tools: ['web_search', 'clock', 'calculator', 'unit_converter'],
+    tools: ['clock', 'calculator', 'unit_converter'],
+    searchEnabled: true,
   ),
   AssistantTemplate(
     id: 'creative_weaver',

@@ -2,7 +2,6 @@ import 'package:servllama/features/agent/repositories/agent_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:servllama/features/agent/models/agent_records.dart';
-import 'package:servllama/features/agent/models/web_search.dart';
 import 'package:servllama/features/agent/services/agent_tool_service.dart';
 import 'package:servllama/features/assistants/models/assistant.dart';
 import 'package:servllama/features/assistants/providers/assistant_provider.dart';
@@ -30,8 +29,6 @@ class AssistantToolsEditorState extends State<AssistantToolsEditor>
       skills = widget.assistant.skillIds.toSet(),
       servers = widget.assistant.mcpServerIds.toSet();
   List<SkillRecord> availableSkills = [];
-  late WebSearchProvider searchProvider = widget.assistant.webSearch.provider;
-  late int searchLimit = widget.assistant.webSearch.maxResults;
   List<McpServer> availableServers = [];
   bool loaded = false;
   @override
@@ -63,7 +60,6 @@ class AssistantToolsEditorState extends State<AssistantToolsEditor>
         'dice_random',
         'ask_user',
         'read_skill',
-        'web_search',
         for (final server in b)
           for (final tool in server.tools)
             AgentToolService.mcpToolName(server.id, tool['name'] as String),
@@ -98,10 +94,6 @@ class AssistantToolsEditorState extends State<AssistantToolsEditor>
     'tools': grants.toList(),
     'skillIds': skills.toList(),
     'mcpServerIds': servers.toList(),
-    'webSearch': WebSearchOptions(
-      provider: searchProvider,
-      maxResults: searchLimit,
-    ).toJson(),
   };
 
   static bool _sameSet(Set<String> a, Set<String> b) =>
@@ -133,7 +125,6 @@ class AssistantToolsEditorState extends State<AssistantToolsEditor>
       'unit_converter': l.v2ToolUnitConverter,
       'dice_random': l.v2ToolDiceRandom,
       'ask_user': l.v2ToolAsk,
-      'web_search': l.v2ToolSearch,
     };
     return DefaultTabController(
       length: 3,
@@ -166,38 +157,6 @@ class AssistantToolsEditorState extends State<AssistantToolsEditor>
                 onChanged: (v) => toggle(grants, e.key, v!),
               ),
             ),
-            if (grants.contains('web_search')) ...[
-              const SizedBox(height: 12),
-              DropdownButtonFormField<WebSearchProvider>(
-                key: const ValueKey('webSearchProvider'),
-                initialValue: searchProvider,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l.v2SearchProvider),
-                items: [
-                  DropdownMenuItem(
-                    value: WebSearchProvider.bing,
-                    child: Text(l.v2SearchBing),
-                  ),
-                  DropdownMenuItem(
-                    value: WebSearchProvider.duckduckgo,
-                    child: Text(l.v2SearchDuckDuckGo),
-                  ),
-                ],
-                onChanged: (value) => _update(() => searchProvider = value!),
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<int>(
-                key: const ValueKey('webSearchLimit'),
-                initialValue: searchLimit,
-                decoration: InputDecoration(labelText: l.v2SearchMaxResults),
-                items: [
-                  for (var i = 1; i <= 10; i++)
-                    DropdownMenuItem(value: i, child: Text('$i')),
-                ],
-                onChanged: (value) => _update(() => searchLimit = value!),
-              ),
-              const SizedBox(height: 12),
-            ],
           ],
           if (tab == 1) ...[
             if (availableSkills.isNotEmpty)

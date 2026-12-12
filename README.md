@@ -104,7 +104,7 @@ Enable tools per assistant under **Assistants → Tools**. All tool calls produc
 | `calculator` *(New)* | Offline · Pure Dart | Exact recursive-descent math parser supporting `+ - * / % ^ **`, parentheses, constants (`pi`, `e`, `tau`, `phi`), and functions (`sqrt`, `abs`, trig/inverse trig, `ln`, `log10`, `log2`, `exp`, `pow`, `min`, `max`, `round`, `floor`, `ceil`, `fact`). |
 | `unit_converter` *(New)* | Offline · Pure Dart | Converts length (`m`, `km`, `mi`, `ft`, `in`, `nmi`), mass (`kg`, `g`, `lb`, `oz`), temperature (`C`, `F`, `K`), data (`B`..`TB`, `KiB`..`TiB`), time, speed (`m/s`, `km/h`, `mph`, `kn`), volume, and area. |
 | `dice_random` *(New)* | Offline · `Random.secure()` | Tabletop RPG dice roller (`2d20+5`, `4d6kh3`, `4d6kl1`), coin flips (`coin`), and random selection from a list of choices. |
-| `web_search` | Online | Searches Bing or DuckDuckGo and returns structured titles, URLs, and excerpts for citation. |
+| `web_search` | Online | Configurable search services (**Tavily**, **SearXNG**, **Bing**, **DuckDuckGo**) with per-chat search toggle and structured source URLs for citation. |
 | `clock` | Offline | Returns current local and UTC ISO-8601 timestamps. |
 | `ask_user` | Interactive | Pauses the agent loop and asks you a clarifying question inside the chat. |
 | `read_skill` | Offline | Reads Markdown/text resources from explicitly enabled static Skill packages. |
