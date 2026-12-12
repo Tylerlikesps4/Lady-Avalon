@@ -74,7 +74,8 @@ class ChatInputBar extends StatelessWidget {
     final theme = Theme.of(context);
     final c = theme.colorScheme;
     final actionStyle = IconButton.styleFrom(
-      minimumSize: const Size(48, 48),
+      minimumSize: const Size(40, 48),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: EdgeInsets.zero,
       alignment: Alignment.center,
       foregroundColor: c.onSurfaceVariant,
@@ -247,9 +248,9 @@ class ChatInputBar extends StatelessWidget {
                           style: IconButton.styleFrom(
                             // A small visible disc inside the standard 48 dp
                             // Material tap target, like the other toolbar icons.
-                            minimumSize: const Size(32, 32),
-                            maximumSize: const Size(32, 32),
-                            tapTargetSize: MaterialTapTargetSize.padded,
+                            minimumSize: const Size(36, 36),
+                            maximumSize: const Size(36, 36),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             visualDensity: VisualDensity.standard,
                             padding: EdgeInsets.zero,
                             backgroundColor: isSending
