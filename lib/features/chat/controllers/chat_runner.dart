@@ -548,8 +548,8 @@ class ChatRunner extends ChangeNotifier {
     try {
       await foreground.acquire(
         owner: 'chat',
-        notificationTitle: 'ServLlama',
-        notificationText: _model?.displayName ?? 'ServLlama',
+        notificationTitle: 'Lady Avalon',
+        notificationText: _model?.displayName ?? 'Lady Avalon',
       );
       await action();
     } catch (error) {

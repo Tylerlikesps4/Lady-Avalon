@@ -5,6 +5,7 @@ import 'package:servllama/app/providers/app_theme_mode_provider.dart';
 import 'package:servllama/app/providers/chat_timeout_provider.dart';
 import 'package:servllama/core/services/app_l10n_service.dart';
 import 'package:servllama/core/storage/kv_storage.dart';
+import 'package:servllama/shared/theme/app_visual_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,9 +21,11 @@ void main() {
       addTearDown(timeout.dispose);
       await Future.wait([theme.load(), locale.load(), timeout.load()]);
       expect(theme.themeMode, ThemeMode.system);
+      expect(theme.themePreset, AppThemePreset.avalon);
       expect(locale.localeMode, AppLocaleMode.system);
       expect(timeout.timeoutSeconds, ChatTimeoutProvider.defaultTimeoutSeconds);
       await theme.updateThemeMode(ThemeMode.dark);
+      await theme.updateThemePreset(AppThemePreset.starlight);
       await locale.updateLocaleMode(AppLocaleMode.en);
       await timeout.updateTimeoutSeconds(300);
 
@@ -38,6 +41,7 @@ void main() {
         restoredTimeout.load(),
       ]);
       expect(restoredTheme.themeMode, ThemeMode.dark);
+      expect(restoredTheme.themePreset, AppThemePreset.starlight);
       expect(restoredLocale.locale, const Locale('en'));
       expect(AppL10nService.instance.appLocale, const Locale('en'));
       expect(restoredTimeout.timeout, const Duration(seconds: 300));

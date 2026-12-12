@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:servllama/core/storage/app_prefs_keys.dart';
 import 'package:servllama/core/storage/kv_storage.dart';
+import 'package:servllama/shared/theme/app_visual_theme.dart';
 
 class AppThemeModeProvider extends ChangeNotifier {
   AppThemeModeProvider({KvStorage? kvStorage})
@@ -9,9 +10,11 @@ class AppThemeModeProvider extends ChangeNotifier {
   final KvStorage _kvStorage;
 
   ThemeMode _themeMode = ThemeMode.system;
+  AppThemePreset _themePreset = AppThemePreset.avalon;
   bool _hasLoaded = false;
 
   ThemeMode get themeMode => _themeMode;
+  AppThemePreset get themePreset => _themePreset;
   bool get hasLoaded => _hasLoaded;
 
   Future<void>? _loadFuture;
@@ -27,8 +30,10 @@ class AppThemeModeProvider extends ChangeNotifier {
     }
 
     final storedValue = await _kvStorage.getString(AppPrefsKeys.themeMode);
+    final storedPreset = await _kvStorage.getString(AppPrefsKeys.themePreset);
     if (_disposed) return;
     _themeMode = _themeModeFromStorage(storedValue);
+    _themePreset = _themePresetFromStorage(storedPreset);
     _hasLoaded = true;
     notifyListeners();
   }
@@ -45,6 +50,18 @@ class AppThemeModeProvider extends ChangeNotifier {
       AppPrefsKeys.themeMode,
       _themeModeToStorage(value),
     );
+    notifyListeners();
+  }
+
+  Future<void> updateThemePreset(AppThemePreset value) async {
+    await load();
+    if (_disposed) return;
+    if (_themePreset == value) {
+      return;
+    }
+
+    _themePreset = value;
+    await _kvStorage.setString(AppPrefsKeys.themePreset, value.name);
     notifyListeners();
   }
 
@@ -80,5 +97,14 @@ class AppThemeModeProvider extends ChangeNotifier {
       default:
         return ThemeMode.system;
     }
+  }
+
+  static AppThemePreset _themePresetFromStorage(String? value) {
+    for (final preset in AppThemePreset.values) {
+      if (preset.name == value) {
+        return preset;
+      }
+    }
+    return AppThemePreset.avalon;
   }
 }

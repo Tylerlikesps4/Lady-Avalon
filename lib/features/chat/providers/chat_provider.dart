@@ -545,6 +545,10 @@ class ChatProvider extends ChangeNotifier {
       hasAssistantContext ? _generation.targetModel : _models.currentModel;
   List<ChatMessageRecord> get visibleMessages => _conversation.visibleMessages;
   int get visibleMessagesRevision => _conversation.visibleMessagesRevision;
+
+  Future<List<ChatMessageRecord>> loadAllMessagesForSession(
+    ChatSessionRecord session,
+  ) => _repository.loadAllMessages(session);
   List<ChatSessionRecord> get filteredSessions => _sessionList.filteredSessions;
   List<ChatSessionRecord> get assistantSessions => hasAssistantContext
       ? filteredSessions

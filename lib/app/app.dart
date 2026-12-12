@@ -17,6 +17,7 @@ import 'package:provider/provider.dart';
 import 'package:servllama/app/providers/chat_timeout_provider.dart';
 import 'package:servllama/app/providers/app_locale_provider.dart';
 import 'package:servllama/app/providers/app_theme_mode_provider.dart';
+import 'package:servllama/shared/theme/app_visual_theme.dart';
 import 'package:servllama/app/app_theme.dart';
 import 'package:servllama/app/main_scaffold.dart';
 import 'package:servllama/core/providers/server_config_provider.dart';
@@ -57,8 +58,10 @@ class _ServLlamaAppState extends State<ServLlamaApp> {
             create: (_) {
               final cache = BundledSvgCache();
               final colors = [
-                AppTheme.light().colorScheme,
-                AppTheme.dark().colorScheme,
+                for (final preset in AppThemePreset.values) ...[
+                  AppTheme.light(preset: preset).colorScheme,
+                  AppTheme.dark(preset: preset).colorScheme,
+                ],
               ];
               cache.configureColors(
                 identityColors: colors.map((c) => c.onSurface),
@@ -160,8 +163,8 @@ class _ServLlamaAppState extends State<ServLlamaApp> {
                   AppLocalizations.of(context)!.appTitle,
               debugShowCheckedModeBanner: false,
               navigatorObservers: [AppNavigationObserver()],
-              theme: AppTheme.light(),
-              darkTheme: AppTheme.dark(),
+              theme: AppTheme.light(preset: themeModeProvider.themePreset),
+              darkTheme: AppTheme.dark(preset: themeModeProvider.themePreset),
               themeMode: themeModeProvider.themeMode,
               // A restored launch palette is not a user theme transition.
               themeAnimationDuration: animateTheme

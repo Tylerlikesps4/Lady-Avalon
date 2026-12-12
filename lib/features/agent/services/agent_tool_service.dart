@@ -13,6 +13,7 @@ import 'package:servllama/features/agent/models/web_search.dart';
 import 'package:servllama/features/agent/repositories/agent_repository.dart';
 import 'package:servllama/features/agent/services/mcp_connection_manager.dart';
 import 'package:servllama/features/agent/services/mcp_client.dart';
+import 'package:servllama/features/agent/services/offline_tools.dart';
 import 'package:servllama/features/agent/services/skill_service.dart';
 import 'package:servllama/features/agent/services/tool_schema.dart';
 import 'package:servllama/features/agent/services/web_search_service.dart';
@@ -584,6 +585,23 @@ class ToolSession {
             'local': DateTime.now().toIso8601String(),
             'utc': DateTime.now().toUtc().toIso8601String(),
           };
+        case 'calculator':
+          result = OfflineCalculator.evaluate(
+            call.arguments['expression'] as String,
+          );
+        case 'unit_converter':
+          result = OfflineUnitConverter.convert(
+            (call.arguments['value'] as num).toDouble(),
+            call.arguments['from'] as String,
+            call.arguments['to'] as String,
+          );
+        case 'dice_random':
+          final rawChoices = call.arguments['choices'] as List?;
+          result = OfflineDiceRandom.execute(
+            notation: call.arguments['notation'] as String?,
+            choices: rawChoices?.map((e) => e.toString()).toList(),
+            count: call.arguments['count'] as int? ?? 1,
+          );
         case 'ask_user':
           result = {'answer': answer};
         case 'read_skill':
@@ -746,6 +764,52 @@ const _builtins = [
     'properties': {},
     'additionalProperties': false,
   }),
+  AiTool(
+    'calculator',
+    'Evaluate a mathematical expression offline with exact arithmetic. '
+        'Supports +, -, *, /, %, ^, parentheses, constants (pi, e, tau, phi), '
+        'and functions (sqrt, abs, sin, cos, tan, asin, acos, atan, ln, log10, '
+        'log2, exp, pow, min, max, round, floor, ceil, fact).',
+    {
+      'type': 'object',
+      'properties': {
+        'expression': {'type': 'string', 'minLength': 1, 'maxLength': 512},
+      },
+      'required': ['expression'],
+      'additionalProperties': false,
+    },
+  ),
+  AiTool(
+    'unit_converter',
+    'Convert between length, mass, temperature, data, time, speed, volume, and area units offline.',
+    {
+      'type': 'object',
+      'properties': {
+        'value': {'type': 'number'},
+        'from': {'type': 'string', 'minLength': 1, 'maxLength': 32},
+        'to': {'type': 'string', 'minLength': 1, 'maxLength': 32},
+      },
+      'required': ['value', 'from', 'to'],
+      'additionalProperties': false,
+    },
+  ),
+  AiTool(
+    'dice_random',
+    'Roll tabletop dice (e.g. 2d20+5, 4d6kh3, coin) or pick randomly from a list of choices.',
+    {
+      'type': 'object',
+      'properties': {
+        'notation': {'type': 'string', 'minLength': 1, 'maxLength': 32},
+        'choices': {
+          'type': 'array',
+          'items': {'type': 'string', 'maxLength': 200},
+          'maxItems': 64,
+        },
+        'count': {'type': 'integer', 'minimum': 1, 'maximum': 20},
+      },
+      'additionalProperties': false,
+    },
+  ),
   AiTool(
     'ask_user',
     'Ask the user for missing information and wait for an answer',

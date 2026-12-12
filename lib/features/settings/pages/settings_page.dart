@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:servllama/app/providers/chat_timeout_provider.dart';
 import 'package:servllama/app/providers/app_locale_provider.dart';
 import 'package:servllama/app/providers/app_theme_mode_provider.dart';
+import 'package:servllama/shared/theme/app_visual_theme.dart';
 import 'package:servllama/app/bootstrap/migration_preview_page.dart';
 import 'package:servllama/features/about/pages/about_page.dart';
 import 'package:servllama/features/agent/pages/mcp_servers_page.dart';
@@ -61,6 +62,18 @@ class SettingsPage extends StatelessWidget {
                           value: _themeModeLabel(l10n, themeProvider.themeMode),
                           onTap: () =>
                               _showThemeModeSheet(context, themeProvider),
+                        ),
+                        SettingsMenuTile(
+                          key: const Key('settings_theme_preset_tile'),
+                          icon: Icons.auto_awesome_outlined,
+                          title: l10n.settingsThemePreset,
+                          subtitle: l10n.settingsThemePresetSubtitle,
+                          value: _themePresetLabel(
+                            l10n,
+                            themeProvider.themePreset,
+                          ),
+                          onTap: () =>
+                              _showThemePresetSheet(context, themeProvider),
                         ),
                         SettingsMenuTile(
                           key: const Key('settings_downloads_tile'),
@@ -266,6 +279,51 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
+  static Future<void> _showThemePresetSheet(
+    BuildContext context,
+    AppThemeModeProvider provider,
+  ) async {
+    final l10n = context.l10n;
+    final brightness = Theme.of(context).brightness;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.settingsThemePresetSheetTitle,
+                style: Theme.of(
+                  sheetContext,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 14),
+              ...AppThemePreset.values.map(
+                (preset) => _ThemePresetSheetOption(
+                  preset: preset,
+                  swatchColor: AppVisualTheme.previewColor(preset, brightness),
+                  label: _themePresetLabel(l10n, preset),
+                  isSelected: provider.themePreset == preset,
+                  onTap: () async {
+                    await provider.updateThemePreset(preset);
+                    if (!sheetContext.mounted) {
+                      return;
+                    }
+                    Navigator.of(sheetContext).pop();
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   static Future<void> _showLanguageSheet(
     BuildContext context,
     AppLocaleProvider provider,
@@ -341,6 +399,22 @@ class SettingsPage extends StatelessWidget {
         return l10n.themeModeLight;
       case ThemeMode.dark:
         return l10n.themeModeDark;
+    }
+  }
+
+  static String _themePresetLabel(
+    AppLocalizations l10n,
+    AppThemePreset value,
+  ) {
+    switch (value) {
+      case AppThemePreset.avalon:
+        return l10n.themePresetAvalon;
+      case AppThemePreset.starlight:
+        return l10n.themePresetStarlight;
+      case AppThemePreset.tea:
+        return l10n.themePresetTea;
+      case AppThemePreset.classic:
+        return l10n.themePresetClassic;
     }
   }
 
@@ -441,6 +515,71 @@ class _ThemeModeSheetOption extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
           child: Row(
             children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(
+                isSelected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_off_outlined,
+                color: isSelected ? colorScheme.primary : colorScheme.outline,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemePresetSheetOption extends StatelessWidget {
+  const _ThemePresetSheetOption({
+    required this.preset,
+    required this.swatchColor,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final AppThemePreset preset;
+  final Color swatchColor;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: Key('settings_theme_preset_option_${preset.name}'),
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: swatchColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: colorScheme.outlineVariant,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   label,

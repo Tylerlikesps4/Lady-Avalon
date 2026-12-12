@@ -93,7 +93,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get v2AssistantNoResults => 'No matching assistants';
 
   @override
-  String get appTitle => 'ServLlama';
+  String get appTitle => 'Lady Avalon';
 
   @override
   String get commonAuto => 'Auto';
@@ -347,7 +347,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutTitle => 'About';
 
   @override
-  String get aboutDescription => 'An LLM inference server on your phone';
+  String get aboutDescription =>
+      'Prototype Merlin — local and cloud AI workspace';
 
   @override
   String get aboutVersionCopied => 'Version copied';
@@ -380,7 +381,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutMnnSubtitle => 'On-device inference engine';
 
   @override
-  String get aboutGitHubSubtitle => 'Source code and issues';
+  String get aboutGitHubSubtitle =>
+      'Tylerlikesps4/Lady-Avalon (ServLlama fork)';
 
   @override
   String get aboutLicenseSubtitle => 'Third-party dependency licenses';
@@ -419,11 +421,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverCopyBaseUrl => 'Copy API Base URL';
 
   @override
-  String get serverForegroundNotificationTitle => 'ServLlama is running';
+  String get serverForegroundNotificationTitle => 'Lady Avalon is running';
 
   @override
   String get serverForegroundNotificationText =>
-      'ServLlama server is running in the background';
+      'Lady Avalon server is running in the background';
 
   @override
   String serverStartFailed(String error) {
@@ -1396,7 +1398,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get downloadForegroundTitle => 'ServLlama is downloading models';
+  String get downloadForegroundTitle => 'Lady Avalon is downloading models';
 
   @override
   String downloadForegroundText(int count, int percent) {
@@ -2649,7 +2651,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoveryOnlineLanguage => 'Search language models online';
 
   @override
-  String get v2StartupPreparing => 'Preparing ServLlama';
+  String get v2StartupPreparing => 'Preparing Lady Avalon';
 
   @override
   String get v2CheckingData => 'Checking local data';
@@ -2722,7 +2724,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migrationSkipFreshMessage =>
-      'Legacy Hive files will remain, but they will not be imported into ServLlama. This cannot be undone.';
+      'Legacy Hive files will remain, but they will not be imported into Lady Avalon. This cannot be undone.';
 
   @override
   String get migrationSkipFreshCancel => 'Cancel';
@@ -3218,7 +3220,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelExternalRemoveHelp =>
-      'Remove this reference from ServLlama? The original files will not be deleted.';
+      'Remove this reference from Lady Avalon? The original files will not be deleted.';
 
   @override
   String get modelStoragePermissionRequired =>
@@ -3255,4 +3257,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatTimelineDuration(String seconds) {
     return '$seconds s';
   }
+
+  @override
+  String get settingsThemePreset => 'Theme palette';
+
+  @override
+  String get settingsThemePresetSubtitle =>
+      'Choose a Lady Avalon color palette';
+
+  @override
+  String get settingsThemePresetSheetTitle => 'Theme palette';
+
+  @override
+  String get themePresetAvalon => 'Garden of Avalon';
+
+  @override
+  String get themePresetStarlight => 'Tower of Stars';
+
+  @override
+  String get themePresetTea => 'Proto Tea';
+
+  @override
+  String get themePresetClassic => 'Classic Indigo';
+
+  @override
+  String get v2ToolCalculator => 'Calculator';
+
+  @override
+  String get v2ToolUnitConverter => 'Unit converter';
+
+  @override
+  String get v2ToolDiceRandom => 'Dice & random';
+
+  @override
+  String get chatExportConversation => 'Export conversation';
+
+  @override
+  String get chatExportMarkdown => 'Copy as Markdown';
+
+  @override
+  String get chatExportJson => 'Copy as JSON';
+
+  @override
+  String get chatExportSaveMarkdown => 'Save Markdown file';
+
+  @override
+  String get chatExportSaveJson => 'Save JSON file';
+
+  @override
+  String get chatExportCopied => 'Conversation copied';
+
+  @override
+  String chatExportSaved(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String get chatConversationStats => 'Conversation stats';
+
+  @override
+  String get chatStatsMessages => 'Messages';
+
+  @override
+  String get chatStatsWords => 'Words';
+
+  @override
+  String get chatStatsCharacters => 'Characters';
+
+  @override
+  String get chatStatsEstimatedTokens => 'Estimated tokens';
+
+  @override
+  String get chatStatsContextBudget => 'Context budget';
+
+  @override
+  String get chatConversationMenu => 'Conversation actions';
+
+  @override
+  String get chatPromptSpells => 'Prompt spells';
+
+  @override
+  String get chatPromptSpellsEmpty => 'No custom spells yet';
+
+  @override
+  String get chatPromptSpellAdd => 'New custom spell';
+
+  @override
+  String get chatPromptSpellTitleHint => 'Spell title';
+
+  @override
+  String get chatPromptSpellBodyHint => 'Prompt text to insert';
+
+  @override
+  String get chatPromptSpellBuiltin => 'Built-in spells';
+
+  @override
+  String get chatPromptSpellCustom => 'Custom spells';
+
+  @override
+  String get assistantTemplatesTitle => 'Quick persona templates';
 }

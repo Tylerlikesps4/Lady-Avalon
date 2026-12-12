@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:servllama/core/utils/new_id.dart';
 import 'package:servllama/features/assistants/models/assistant.dart';
+import 'package:servllama/features/assistants/models/assistant_templates.dart';
 import 'package:servllama/features/assistants/widgets/reasoning_level_icon.dart';
 import 'package:servllama/features/assistants/widgets/reasoning_level_picker.dart';
 import 'package:servllama/features/assistants/providers/assistant_provider.dart';
@@ -160,10 +161,12 @@ class _AssistantsPageState extends State<AssistantsPage> {
       );
 
   Future<void> _add(BuildContext context) async {
-    final name = await _showAddAssistantSheet(context);
-    if (name == null || !context.mounted) return;
+    final draft = await _showAddAssistantSheet(context);
+    if (draft == null || !context.mounted) return;
     final provider = context.read<AssistantProvider>();
-    final assistant = Assistant(id: newId(), name: name);
+    final assistant = draft.template != null
+        ? draft.template!.instantiate(newId())
+        : Assistant(id: newId(), name: draft.name!);
     var created = false;
     await runUiAction(context, () async {
       await provider.save(assistant);
@@ -181,8 +184,10 @@ class _AssistantsPageState extends State<AssistantsPage> {
     );
   }
 
-  Future<String?> _showAddAssistantSheet(BuildContext context) async {
-    return showModalBottomSheet<String>(
+  Future<({String? name, AssistantTemplate? template})?> _showAddAssistantSheet(
+    BuildContext context,
+  ) async {
+    return showModalBottomSheet<({String? name, AssistantTemplate? template})>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -248,7 +253,11 @@ class _AddAssistantSheetState extends State<_AddAssistantSheet> {
       setState(() => error = context.l10n.v2AssistantNameRequired);
       return;
     }
-    Navigator.pop(context, name);
+    Navigator.pop(context, (name: name, template: null));
+  }
+
+  void _pickTemplate(AssistantTemplate template) {
+    Navigator.pop(context, (name: null, template: template));
   }
 
   @override
@@ -293,6 +302,27 @@ class _AddAssistantSheetState extends State<_AddAssistantSheet> {
                 onPressed: _submit,
                 icon: const Icon(Icons.add_rounded),
                 label: Text(l.v2Add),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l.assistantTemplatesTitle,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final template in assistantTemplates)
+                    ActionChip(
+                      key: Key('assistant_template_${template.id}'),
+                      avatar: const Icon(Icons.auto_awesome_outlined, size: 16),
+                      label: Text(template.name),
+                      onPressed: () => _pickTemplate(template),
+                    ),
+                ],
               ),
             ],
           ),

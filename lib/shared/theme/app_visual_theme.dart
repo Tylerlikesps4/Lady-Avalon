@@ -1,39 +1,93 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// Visual theme presets inspired by Lady Avalon (Prototype Merlin).
+enum AppThemePreset {
+  /// Garden of Avalon — ethereal wisteria lavender, blossom rose, ivory/twilight surfaces.
+  avalon,
+
+  /// Tower of Stars — astral sapphire, moonlit silver, deep midnight surfaces.
+  starlight,
+
+  /// Proto Tea — warm floral rose tea and soft parchment.
+  tea,
+
+  /// Classic Indigo — original ServLlama palette.
+  classic,
+}
+
 /// Shared visual tokens approved in the design gallery.
 abstract final class AppVisualTheme {
   static const cardRadius = 18.0;
   static const fieldRadius = 14.0;
   static const pageInset = 20.0;
 
-  static ThemeData build(Brightness brightness, {bool tea = false}) {
+  static Color previewColor(AppThemePreset preset, Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    var colors =
-        ColorScheme.fromSeed(
-          seedColor: Color(tea ? 0xFF796A70 : 0xFF606397),
-          brightness: brightness,
-        ).copyWith(
-          primary: Color(dark ? 0xFFC3C5F0 : 0xFF595D91),
-          onPrimary: Color(dark ? 0xFF292C54 : 0xFFFFFFFF),
-          primaryContainer: Color(dark ? 0xFF333650 : 0xFFE9EAF7),
-          onPrimaryContainer: Color(dark ? 0xFFE3E4FF : 0xFF444876),
-          surface: Color(dark ? 0xFF17181D : 0xFFF6F7F9),
-          surfaceContainerLowest: Color(dark ? 0xFF1F2027 : 0xFFFFFFFF),
-          surfaceContainerLow: Color(dark ? 0xFF25262E : 0xFFF0F1F5),
-          surfaceContainer: Color(dark ? 0xFF2A2C36 : 0xFFEBECF2),
-          onSurface: Color(dark ? 0xFFE9EAF0 : 0xFF272933),
-          onSurfaceVariant: Color(dark ? 0xFFB0B2C0 : 0xFF686C7C),
-          outline: Color(dark ? 0xFF808392 : 0xFF858997),
-          outlineVariant: Color(dark ? 0xFF383A46 : 0xFFE1E3EB),
-          surfaceTint: Colors.transparent,
-        );
-    if (tea) {
-      colors = colors.copyWith(
-        primary: Color(dark ? 0xFFD5BFC7 : 0xFF796A70),
-        onPrimary: Color(dark ? 0xFF402E36 : 0xFFFFFFFF),
-        primaryContainer: Color(dark ? 0xFF493B42 : 0xFFEEE3E7),
-        onPrimaryContainer: Color(dark ? 0xFFF5DFE6 : 0xFF59474F),
+    return switch (preset) {
+      AppThemePreset.avalon => Color(dark ? 0xFFD4C2FF : 0xFF7B5EA7),
+      AppThemePreset.starlight => Color(dark ? 0xFFA9CBFF : 0xFF3C66A8),
+      AppThemePreset.tea => Color(dark ? 0xFFE5BFC9 : 0xFF8C5D6E),
+      AppThemePreset.classic => Color(dark ? 0xFFC3C5F0 : 0xFF595D91),
+    };
+  }
+
+  static ThemeData build(
+    Brightness brightness, {
+    bool tea = false,
+    AppThemePreset? preset,
+  }) {
+    final effectivePreset =
+        preset ?? (tea ? AppThemePreset.tea : AppThemePreset.avalon);
+    final dark = brightness == Brightness.dark;
+    final seed = switch (effectivePreset) {
+      AppThemePreset.avalon => const Color(0xFF7B5EA7),
+      AppThemePreset.starlight => const Color(0xFF3C66A8),
+      AppThemePreset.tea => const Color(0xFF8C5D6E),
+      AppThemePreset.classic => const Color(0xFF606397),
+    };
+    var colors = ColorScheme.fromSeed(seedColor: seed, brightness: brightness)
+        .copyWith(surfaceTint: Colors.transparent);
+    colors = switch (effectivePreset) {
+      AppThemePreset.avalon => colors.copyWith(
+        primary: Color(dark ? 0xFFD4C2FF : 0xFF7B5EA7),
+        onPrimary: Color(dark ? 0xFF341E5C : 0xFFFFFFFF),
+        primaryContainer: Color(dark ? 0xFF3A2D54 : 0xFFF1E9FC),
+        onPrimaryContainer: Color(dark ? 0xFFECE0FF : 0xFF52397A),
+        secondary: Color(dark ? 0xFFF2B5CE : 0xFF9E5674),
+        onSecondary: Color(dark ? 0xFF4B1A31 : 0xFFFFFFFF),
+        secondaryContainer: Color(dark ? 0xFF4F2C3D : 0xFFFCE8F1),
+        onSecondaryContainer: Color(dark ? 0xFFFFD8E7 : 0xFF743651),
+        tertiary: Color(dark ? 0xFF8AD8E8 : 0xFF2D7689),
+        surface: Color(dark ? 0xFF16141F : 0xFFFAF7FC),
+        surfaceContainerLowest: Color(dark ? 0xFF1E1B2A : 0xFFFFFFFF),
+        surfaceContainerLow: Color(dark ? 0xFF242133 : 0xFFF3EEF8),
+        surfaceContainer: Color(dark ? 0xFF2B273C : 0xFFECE5F5),
+        onSurface: Color(dark ? 0xFFEFEAF6 : 0xFF282235),
+        onSurfaceVariant: Color(dark ? 0xFFB8AFC9 : 0xFF695F7A),
+        outline: Color(dark ? 0xFF877E99 : 0xFF8A7F9B),
+        outlineVariant: Color(dark ? 0xFF3A354C : 0xFFE4DCEF),
+      ),
+      AppThemePreset.starlight => colors.copyWith(
+        primary: Color(dark ? 0xFFA9CBFF : 0xFF3C66A8),
+        onPrimary: Color(dark ? 0xFF102D5A : 0xFFFFFFFF),
+        primaryContainer: Color(dark ? 0xFF23385A : 0xFFE4EEFC),
+        onPrimaryContainer: Color(dark ? 0xFFD8E7FF : 0xFF264980),
+        secondary: Color(dark ? 0xFFA0DFEC : 0xFF2C7587),
+        surface: Color(dark ? 0xFF111520 : 0xFFF4F7FC),
+        surfaceContainerLowest: Color(dark ? 0xFF181E2D : 0xFFFFFFFF),
+        surfaceContainerLow: Color(dark ? 0xFF1E2537 : 0xFFECF1F8),
+        surfaceContainer: Color(dark ? 0xFF252D42 : 0xFFE3EAF4),
+        onSurface: Color(dark ? 0xFFE6ECF7 : 0xFF1D2433),
+        onSurfaceVariant: Color(dark ? 0xFFA5B2C9 : 0xFF5B677E),
+        outline: Color(dark ? 0xFF77859E : 0xFF7B879D),
+        outlineVariant: Color(dark ? 0xFF303A52 : 0xFFD9E1EE),
+      ),
+      AppThemePreset.tea => colors.copyWith(
+        primary: Color(dark ? 0xFFE5BFC9 : 0xFF8C5D6E),
+        onPrimary: Color(dark ? 0xFF452431 : 0xFFFFFFFF),
+        primaryContainer: Color(dark ? 0xFF4D353F : 0xFFF5E6EB),
+        onPrimaryContainer: Color(dark ? 0xFFFFDCE6 : 0xFF633E4D),
         surface: Color(dark ? 0xFF1C191B : 0xFFF8F6F5),
         surfaceContainerLowest: Color(dark ? 0xFF252123 : 0xFFFFFDFC),
         surfaceContainerLow: Color(dark ? 0xFF2C2729 : 0xFFF2EDEC),
@@ -42,8 +96,22 @@ abstract final class AppVisualTheme {
         onSurfaceVariant: Color(dark ? 0xFFBFB2B8 : 0xFF756B70),
         outline: Color(dark ? 0xFF94878D : 0xFF94878C),
         outlineVariant: Color(dark ? 0xFF443B3F : 0xFFE6DFE1),
-      );
-    }
+      ),
+      AppThemePreset.classic => colors.copyWith(
+        primary: Color(dark ? 0xFFC3C5F0 : 0xFF595D91),
+        onPrimary: Color(dark ? 0xFF292C54 : 0xFFFFFFFF),
+        primaryContainer: Color(dark ? 0xFF333650 : 0xFFE9EAF7),
+        onPrimaryContainer: Color(dark ? 0xFFE3E4FF : 0xFF444876),
+        surface: Color(dark ? 0xFF17181D : 0xFFF6F7F9),
+        surfaceContainerLowest: Color(dark ? 0xFF1F2027 : 0xFFFFFFFF),
+        surfaceContainerLow: Color(dark ? 0xFF25262E : 0xFFF0F1F5),
+        surfaceContainer: Color(dark ? 0xFF2A2C36 : 0xFFEBECF2),
+        onSurface: Color(dark ? 0xFFE9EAF0 : 0xFF272933),
+        onSurfaceVariant: Color(dark ? 0xFFB0B2C0 : 0xFF686C7C),
+        outline: Color(dark ? 0xFF808392 : 0xFF858997),
+        outlineVariant: Color(dark ? 0xFF383A46 : 0xFFE1E3EB),
+      ),
+    };
     final base = ThemeData(useMaterial3: true, colorScheme: colors);
     final text = base.textTheme.copyWith(
       headlineSmall: TextStyle(

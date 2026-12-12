@@ -33,6 +33,7 @@ class ChatInputBar extends StatelessWidget {
     this.supportsThinking = false,
     this.reasoningLevel = ReasoningLevel.auto,
     this.onOpenReasoning,
+    this.onOpenPromptSpells,
   });
 
   final TextEditingController controller;
@@ -61,6 +62,7 @@ class ChatInputBar extends StatelessWidget {
   final bool supportsThinking;
   final ReasoningLevel reasoningLevel;
   final VoidCallback? onOpenReasoning;
+  final VoidCallback? onOpenPromptSpells;
 
   @override
   Widget build(BuildContext context) {
@@ -189,6 +191,14 @@ class ChatInputBar extends StatelessWidget {
                         ),
                       ),
                     const Spacer(),
+                    if (onOpenPromptSpells != null)
+                      IconButton(
+                        key: const Key('chat_prompt_spells_button'),
+                        tooltip: l.chatPromptSpells,
+                        onPressed: !isSending ? onOpenPromptSpells : null,
+                        style: actionStyle,
+                        icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+                      ),
                     IconButton(
                       key: const Key('chat_gallery_button'),
                       tooltip: canAttachImages

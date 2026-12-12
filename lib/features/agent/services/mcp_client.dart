@@ -109,7 +109,7 @@ class McpClient {
     final result = await request('initialize', {
       'protocolVersion': _version,
       'capabilities': {},
-      'clientInfo': {'name': 'ServLlama', 'version': '2.0.0'},
+      'clientInfo': {'name': 'Lady Avalon', 'version': '2.0.0'},
     });
     final version = result['protocolVersion'] as String?;
     if (!['2024-11-05', '2025-03-26', '2025-06-18'].contains(version)) {

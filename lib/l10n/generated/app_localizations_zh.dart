@@ -86,7 +86,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get v2AssistantNoResults => '没有匹配的助手';
 
   @override
-  String get appTitle => 'ServLlama';
+  String get appTitle => 'Lady Avalon';
 
   @override
   String get commonAuto => '自动';
@@ -338,7 +338,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutTitle => '关于';
 
   @override
-  String get aboutDescription => '手机上的大模型推理服务器';
+  String get aboutDescription => '原型梅林 — 本地与云端 AI 工作空间';
 
   @override
   String get aboutVersionCopied => '版本号已复制';
@@ -371,7 +371,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutMnnSubtitle => '端侧推理引擎';
 
   @override
-  String get aboutGitHubSubtitle => '源码与问题反馈';
+  String get aboutGitHubSubtitle => 'Tylerlikesps4/Lady-Avalon（ServLlama 分支）';
 
   @override
   String get aboutLicenseSubtitle => '第三方依赖许可';
@@ -410,10 +410,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get serverCopyBaseUrl => '复制 API Base URL';
 
   @override
-  String get serverForegroundNotificationTitle => 'ServLlama 正在运行';
+  String get serverForegroundNotificationTitle => 'Lady Avalon 正在运行';
 
   @override
-  String get serverForegroundNotificationText => 'ServLlama 服务器正在后台运行';
+  String get serverForegroundNotificationText => 'Lady Avalon 服务器正在后台运行';
 
   @override
   String serverStartFailed(String error) {
@@ -1322,7 +1322,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get downloadForegroundTitle => 'ServLlama 正在下载模型';
+  String get downloadForegroundTitle => 'Lady Avalon 正在下载模型';
 
   @override
   String downloadForegroundText(int count, int percent) {
@@ -2503,7 +2503,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get discoveryOnlineLanguage => '在线搜索语言模型';
 
   @override
-  String get v2StartupPreparing => '正在启动 ServLlama';
+  String get v2StartupPreparing => '正在启动 Lady Avalon';
 
   @override
   String get v2CheckingData => '正在检查本地数据';
@@ -2572,7 +2572,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get migrationSkipFreshMessage =>
-      '旧版 Hive 文件会保留，但不会导入 ServLlama。此操作无法撤销。';
+      '旧版 Hive 文件会保留，但不会导入 Lady Avalon。此操作无法撤销。';
 
   @override
   String get migrationSkipFreshCancel => '取消';
@@ -3036,7 +3036,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modelExternalRemove => '移除引用';
 
   @override
-  String get modelExternalRemoveHelp => '从 ServLlama 移除这条引用？不会删除原文件。';
+  String get modelExternalRemoveHelp => '从 Lady Avalon 移除这条引用？不会删除原文件。';
 
   @override
   String get modelStoragePermissionRequired =>
@@ -3072,4 +3072,102 @@ class AppLocalizationsZh extends AppLocalizations {
   String chatTimelineDuration(String seconds) {
     return '$seconds 秒';
   }
+
+  @override
+  String get settingsThemePreset => '主题配色';
+
+  @override
+  String get settingsThemePresetSubtitle => '选择 Lady Avalon 主题配色';
+
+  @override
+  String get settingsThemePresetSheetTitle => '选择主题配色';
+
+  @override
+  String get themePresetAvalon => '阿瓦隆之庭';
+
+  @override
+  String get themePresetStarlight => '星之高塔';
+
+  @override
+  String get themePresetTea => '花茶蔷薇';
+
+  @override
+  String get themePresetClassic => '经典靛蓝';
+
+  @override
+  String get v2ToolCalculator => '科学计算器';
+
+  @override
+  String get v2ToolUnitConverter => '单位换算';
+
+  @override
+  String get v2ToolDiceRandom => '骰子与随机';
+
+  @override
+  String get chatExportConversation => '导出对话';
+
+  @override
+  String get chatExportMarkdown => '复制为 Markdown';
+
+  @override
+  String get chatExportJson => '复制为 JSON';
+
+  @override
+  String get chatExportSaveMarkdown => '保存 Markdown 文件';
+
+  @override
+  String get chatExportSaveJson => '保存 JSON 文件';
+
+  @override
+  String get chatExportCopied => '对话已复制';
+
+  @override
+  String chatExportSaved(String path) {
+    return '已保存到 $path';
+  }
+
+  @override
+  String get chatConversationStats => '对话统计';
+
+  @override
+  String get chatStatsMessages => '消息数';
+
+  @override
+  String get chatStatsWords => '词数';
+
+  @override
+  String get chatStatsCharacters => '字符数';
+
+  @override
+  String get chatStatsEstimatedTokens => '估算 Token';
+
+  @override
+  String get chatStatsContextBudget => '上下文占用';
+
+  @override
+  String get chatConversationMenu => '对话操作';
+
+  @override
+  String get chatPromptSpells => '提示词法术';
+
+  @override
+  String get chatPromptSpellsEmpty => '暂无自定义提示词';
+
+  @override
+  String get chatPromptSpellAdd => '新建自定义提示词';
+
+  @override
+  String get chatPromptSpellTitleHint => '提示词标题';
+
+  @override
+  String get chatPromptSpellBodyHint => '要插入的提示词内容';
+
+  @override
+  String get chatPromptSpellBuiltin => '内置提示词';
+
+  @override
+  String get chatPromptSpellCustom => '我的提示词';
+
+  @override
+  String get assistantTemplatesTitle => '快捷角色模板';
 }

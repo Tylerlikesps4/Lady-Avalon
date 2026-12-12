@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:servllama/l10n/l10n.dart';
 import 'package:servllama/shared/theme/app_visual_theme.dart';
+import 'package:servllama/shared/widgets/bundled_svg_asset.dart';
 
 /// A welcome surface shared by local, remote and unconfigured empty chats.
 class ChatConversationHero extends StatelessWidget {
@@ -48,6 +49,16 @@ class ChatConversationHero extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (!compact) ...[
+                        const ExcludeSemantics(
+                          child: BundledSvgAsset(
+                            'assets/app_icon.svg',
+                            width: 48,
+                            height: 48,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

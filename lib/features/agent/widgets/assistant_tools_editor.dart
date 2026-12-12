@@ -58,6 +58,9 @@ class AssistantToolsEditorState extends State<AssistantToolsEditor>
       skills.retainWhere(a.map((s) => s.id).toSet().contains);
       final knownTools = {
         'clock',
+        'calculator',
+        'unit_converter',
+        'dice_random',
         'ask_user',
         'read_skill',
         'web_search',
@@ -126,6 +129,9 @@ class AssistantToolsEditorState extends State<AssistantToolsEditor>
     final scrollTabs = MediaQuery.textScalerOf(context).scale(14) > 18;
     final locals = {
       'clock': l.v2ToolClock,
+      'calculator': l.v2ToolCalculator,
+      'unit_converter': l.v2ToolUnitConverter,
+      'dice_random': l.v2ToolDiceRandom,
       'ask_user': l.v2ToolAsk,
       'web_search': l.v2ToolSearch,
     };

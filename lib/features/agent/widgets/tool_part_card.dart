@@ -163,6 +163,9 @@ class _ToolPartCardState extends State<ToolPartCard> {
     final name = switch (i.name) {
       'web_search' => l.v2ToolSearch,
       'clock' => l.v2ToolClock,
+      'calculator' => l.v2ToolCalculator,
+      'unit_converter' => l.v2ToolUnitConverter,
+      'dice_random' => l.v2ToolDiceRandom,
       'list_files' => l.v2ToolList,
       'read_file' => l.v2ToolRead,
       'write_file' => l.v2ToolWriteAction,
@@ -190,6 +193,11 @@ class _ToolPartCardState extends State<ToolPartCard> {
     final summary =
         switch (i.name) {
           'web_search' => args['query'],
+          'calculator' => args['expression'],
+          'unit_converter' =>
+            '${args['value'] ?? ''} ${args['from'] ?? ''} → ${args['to'] ?? ''}'
+                .trim(),
+          'dice_random' => args['notation'] ?? 'random',
           'read_file' || 'write_file' => args['path'],
           'ask_user' => args['question'],
           'read_skill' => args['path'] ?? 'SKILL.md',
@@ -228,9 +236,13 @@ class _ToolPartCardState extends State<ToolPartCard> {
                             ),
                           )
                         : Icon(
-                            i.name == 'web_search'
-                                ? Icons.travel_explore_rounded
-                                : Icons.build_outlined,
+                            switch (i.name) {
+                              'web_search' => Icons.travel_explore_rounded,
+                              'calculator' => Icons.calculate_outlined,
+                              'unit_converter' => Icons.swap_horiz_rounded,
+                              'dice_random' => Icons.casino_outlined,
+                              _ => Icons.build_outlined,
+                            },
                             size: 20,
                             color: colors.primary,
                           ),

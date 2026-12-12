@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:servllama/features/chat/models/chat_session_record.dart';
 import 'package:servllama/features/chat/providers/chat_provider.dart';
+import 'package:servllama/features/chat/widgets/chat_export_and_stats_sheets.dart';
 import 'package:servllama/l10n/l10n.dart';
 import 'package:servllama/features/assistants/providers/assistant_provider.dart';
 
-enum ChatSessionAction { rename, assistant, delete }
+enum ChatSessionAction { rename, assistant, export, delete }
 
 class ChatSessionActions {
   const ChatSessionActions._();
@@ -47,6 +48,12 @@ class ChatSessionActions {
                       Navigator.of(context).pop(ChatSessionAction.assistant),
                 ),
               ListTile(
+                leading: const Icon(Icons.ios_share_rounded),
+                title: Text(l10n.chatExportConversation),
+                onTap: () =>
+                    Navigator.of(context).pop(ChatSessionAction.export),
+              ),
+              ListTile(
                 leading: const Icon(Icons.delete_outline),
                 title: Text(l10n.commonDelete),
                 onTap: () =>
@@ -74,6 +81,21 @@ class ChatSessionActions {
           provider: provider,
           presentationContext: presentationContext,
           session: session,
+        );
+      case ChatSessionAction.export:
+        final messages = await provider.loadAllMessagesForSession(session);
+        if (!presentationContext.mounted) return;
+        final assistantName = presentationContext
+            .read<AssistantProvider?>()
+            ?.assistants
+            .where((a) => a.id == session.assistantId)
+            .firstOrNull
+            ?.name;
+        await showConversationExportSheet(
+          context: presentationContext,
+          session: session,
+          messages: messages,
+          assistantName: assistantName,
         );
       case ChatSessionAction.delete:
         await deleteSession(

@@ -217,7 +217,7 @@ void main() {
         find.descendant(of: find.byType(AppBar), matching: find.text('关于')),
         findsOneWidget,
       );
-      expect(find.text('ServLlama'), findsOneWidget);
+      expect(find.text('Lady Avalon'), findsOneWidget);
     });
 
     testWidgets('opens UI primitives and migration preview from dev tools', (

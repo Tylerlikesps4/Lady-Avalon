@@ -13,7 +13,7 @@ import 'package:servllama/shared/widgets/settings_menu_tile.dart';
 import 'package:servllama/shared/widgets/settings_section.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const _kGitHubUrl = 'https://github.com/ArkaneFans/servllama';
+const _kGitHubUrl = 'https://github.com/Tylerlikesps4/Lady-Avalon';
 const _kPendingValue = '\u2014';
 
 class AboutPage extends StatefulWidget {
@@ -74,7 +74,7 @@ class _AboutPageState extends State<AboutPage> {
   void _openLicenses() {
     showLicensePage(
       context: context,
-      applicationName: 'ServLlama',
+      applicationName: 'Lady Avalon',
       applicationIcon: Padding(
         padding: const EdgeInsets.all(8),
         child: const BundledSvgAsset(
@@ -213,7 +213,7 @@ class _AboutHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ServLlama',
+                  'Lady Avalon',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,

@@ -251,7 +251,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'ServLlama'**
+  /// **'Lady Avalon'**
   String get appTitle;
 
   /// No description provided for @commonAuto.
@@ -743,7 +743,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
-  /// **'An LLM inference server on your phone'**
+  /// **'Prototype Merlin — local and cloud AI workspace'**
   String get aboutDescription;
 
   /// No description provided for @aboutVersionCopied.
@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutGitHubSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Source code and issues'**
+  /// **'Tylerlikesps4/Lady-Avalon (ServLlama fork)'**
   String get aboutGitHubSubtitle;
 
   /// No description provided for @aboutLicenseSubtitle.
@@ -887,13 +887,13 @@ abstract class AppLocalizations {
   /// No description provided for @serverForegroundNotificationTitle.
   ///
   /// In en, this message translates to:
-  /// **'ServLlama is running'**
+  /// **'Lady Avalon is running'**
   String get serverForegroundNotificationTitle;
 
   /// No description provided for @serverForegroundNotificationText.
   ///
   /// In en, this message translates to:
-  /// **'ServLlama server is running in the background'**
+  /// **'Lady Avalon server is running in the background'**
   String get serverForegroundNotificationText;
 
   /// No description provided for @serverStartFailed.
@@ -2528,7 +2528,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadForegroundTitle.
   ///
   /// In en, this message translates to:
-  /// **'ServLlama is downloading models'**
+  /// **'Lady Avalon is downloading models'**
   String get downloadForegroundTitle;
 
   /// No description provided for @downloadForegroundText.
@@ -4778,7 +4778,7 @@ abstract class AppLocalizations {
   /// No description provided for @v2StartupPreparing.
   ///
   /// In en, this message translates to:
-  /// **'Preparing ServLlama'**
+  /// **'Preparing Lady Avalon'**
   String get v2StartupPreparing;
 
   /// No description provided for @v2CheckingData.
@@ -4910,7 +4910,7 @@ abstract class AppLocalizations {
   /// No description provided for @migrationSkipFreshMessage.
   ///
   /// In en, this message translates to:
-  /// **'Legacy Hive files will remain, but they will not be imported into ServLlama. This cannot be undone.'**
+  /// **'Legacy Hive files will remain, but they will not be imported into Lady Avalon. This cannot be undone.'**
   String get migrationSkipFreshMessage;
 
   /// No description provided for @migrationSkipFreshCancel.
@@ -5816,7 +5816,7 @@ abstract class AppLocalizations {
   /// No description provided for @modelExternalRemoveHelp.
   ///
   /// In en, this message translates to:
-  /// **'Remove this reference from ServLlama? The original files will not be deleted.'**
+  /// **'Remove this reference from Lady Avalon? The original files will not be deleted.'**
   String get modelExternalRemoveHelp;
 
   /// No description provided for @modelStoragePermissionRequired.
@@ -5878,6 +5878,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{seconds} s'**
   String chatTimelineDuration(String seconds);
+
+  /// No description provided for @settingsThemePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme palette'**
+  String get settingsThemePreset;
+
+  /// No description provided for @settingsThemePresetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a Lady Avalon color palette'**
+  String get settingsThemePresetSubtitle;
+
+  /// No description provided for @settingsThemePresetSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme palette'**
+  String get settingsThemePresetSheetTitle;
+
+  /// No description provided for @themePresetAvalon.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden of Avalon'**
+  String get themePresetAvalon;
+
+  /// No description provided for @themePresetStarlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tower of Stars'**
+  String get themePresetStarlight;
+
+  /// No description provided for @themePresetTea.
+  ///
+  /// In en, this message translates to:
+  /// **'Proto Tea'**
+  String get themePresetTea;
+
+  /// No description provided for @themePresetClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Indigo'**
+  String get themePresetClassic;
+
+  /// No description provided for @v2ToolCalculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator'**
+  String get v2ToolCalculator;
+
+  /// No description provided for @v2ToolUnitConverter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit converter'**
+  String get v2ToolUnitConverter;
+
+  /// No description provided for @v2ToolDiceRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Dice & random'**
+  String get v2ToolDiceRandom;
+
+  /// No description provided for @chatExportConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Export conversation'**
+  String get chatExportConversation;
+
+  /// No description provided for @chatExportMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as Markdown'**
+  String get chatExportMarkdown;
+
+  /// No description provided for @chatExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as JSON'**
+  String get chatExportJson;
+
+  /// No description provided for @chatExportSaveMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Markdown file'**
+  String get chatExportSaveMarkdown;
+
+  /// No description provided for @chatExportSaveJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Save JSON file'**
+  String get chatExportSaveJson;
+
+  /// No description provided for @chatExportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation copied'**
+  String get chatExportCopied;
+
+  /// No description provided for @chatExportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {path}'**
+  String chatExportSaved(String path);
+
+  /// No description provided for @chatConversationStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation stats'**
+  String get chatConversationStats;
+
+  /// No description provided for @chatStatsMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get chatStatsMessages;
+
+  /// No description provided for @chatStatsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get chatStatsWords;
+
+  /// No description provided for @chatStatsCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Characters'**
+  String get chatStatsCharacters;
+
+  /// No description provided for @chatStatsEstimatedTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated tokens'**
+  String get chatStatsEstimatedTokens;
+
+  /// No description provided for @chatStatsContextBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Context budget'**
+  String get chatStatsContextBudget;
+
+  /// No description provided for @chatConversationMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation actions'**
+  String get chatConversationMenu;
+
+  /// No description provided for @chatPromptSpells.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt spells'**
+  String get chatPromptSpells;
+
+  /// No description provided for @chatPromptSpellsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom spells yet'**
+  String get chatPromptSpellsEmpty;
+
+  /// No description provided for @chatPromptSpellAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'New custom spell'**
+  String get chatPromptSpellAdd;
+
+  /// No description provided for @chatPromptSpellTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Spell title'**
+  String get chatPromptSpellTitleHint;
+
+  /// No description provided for @chatPromptSpellBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt text to insert'**
+  String get chatPromptSpellBodyHint;
+
+  /// No description provided for @chatPromptSpellBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in spells'**
+  String get chatPromptSpellBuiltin;
+
+  /// No description provided for @chatPromptSpellCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom spells'**
+  String get chatPromptSpellCustom;
+
+  /// No description provided for @assistantTemplatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick persona templates'**
+  String get assistantTemplatesTitle;
 }
 
 class _AppLocalizationsDelegate

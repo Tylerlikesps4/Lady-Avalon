@@ -27,12 +27,14 @@ import 'package:servllama/features/chat/providers/chat_provider.dart';
 import 'package:servllama/features/chat/services/image_attachment_service.dart';
 import 'package:servllama/features/chat/widgets/chat_conversation_transition.dart';
 import 'package:servllama/features/chat/widgets/chat_engine_start_sheet.dart';
+import 'package:servllama/features/chat/widgets/chat_export_and_stats_sheets.dart';
 import 'package:servllama/features/chat/widgets/chat_conversation_hero.dart';
 import 'package:servllama/features/chat/widgets/chat_input_bar.dart';
 import 'package:servllama/features/chat/widgets/chat_input_overlay_layout.dart';
 import 'package:servllama/features/chat/widgets/chat_message_list.dart';
 import 'package:servllama/features/chat/widgets/chat_message_sheets.dart';
 import 'package:servllama/features/chat/widgets/chat_model_sheet.dart';
+import 'package:servllama/features/chat/widgets/chat_prompt_spells_sheet.dart';
 import 'package:servllama/features/chat/widgets/chat_staged_message_list.dart';
 import 'package:servllama/features/chat/widgets/chat_session_actions.dart';
 import 'package:servllama/features/downloads/pages/model_discovery_page.dart';
@@ -515,6 +517,46 @@ class _ChatViewState extends State<_ChatView> {
     }
   }
 
+  Future<void> _openPromptSpells(BuildContext context) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final spell = await showPromptSpellsSheet(context);
+    if (spell == null || !mounted) return;
+    final current = _inputController.text;
+    final next = current.trim().isEmpty ? spell : '$current\n$spell';
+    _inputController.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+  }
+
+  Future<void> _showConversationStats(BuildContext context) async {
+    final provider = context.read<ChatProvider>();
+    final session = provider.selectedSession;
+    final messages = session == null
+        ? provider.visibleMessages
+        : await provider.loadAllMessagesForSession(session);
+    if (!context.mounted) return;
+    await showConversationStatsSheet(
+      context: context,
+      messages: messages,
+      contextCharBudget: provider.currentAssistant?.contextChars ?? 24000,
+    );
+  }
+
+  Future<void> _exportActiveConversation(BuildContext context) async {
+    final provider = context.read<ChatProvider>();
+    final session = provider.selectedSession;
+    if (session == null) return;
+    final messages = await provider.loadAllMessagesForSession(session);
+    if (!context.mounted) return;
+    await showConversationExportSheet(
+      context: context,
+      session: session,
+      messages: messages,
+      assistantName: provider.assistantName,
+    );
+  }
+
   Future<void> _showMessageActions(
     BuildContext context,
     ChatMessageRecord message,
@@ -550,17 +592,70 @@ class _ChatViewState extends State<_ChatView> {
         ),
         title: _ChatAppBarTitle(onSelectModel: () => _showModels(context)),
         actions: [
-          Selector<ChatProvider, bool>(
-            selector: (_, provider) => provider.canManageSessions,
-            builder: (context, canManageSessions, _) => Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: IconButton(
-                onPressed: canManageSessions
-                    ? () => context.read<ChatProvider>().createSession()
-                    : null,
-                tooltip: context.l10n.chatCreateSessionTooltip,
-                icon: const Icon(Icons.maps_ugc_outlined),
-              ),
+          Selector<ChatProvider, ({bool canManage, bool hasSession})>(
+            selector: (_, provider) => (
+              canManage: provider.canManageSessions,
+              hasSession: provider.selectedSession != null,
+            ),
+            builder: (context, state, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  onPressed: state.canManage
+                      ? () => context.read<ChatProvider>().createSession()
+                      : null,
+                  tooltip: context.l10n.chatCreateSessionTooltip,
+                  icon: const Icon(Icons.maps_ugc_outlined),
+                ),
+                PopupMenuButton<String>(
+                  key: const Key('chat_conversation_menu_button'),
+                  tooltip: context.l10n.chatConversationMenu,
+                  icon: const Icon(Icons.more_vert_rounded),
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'spells':
+                        unawaited(_openPromptSpells(context));
+                      case 'stats':
+                        unawaited(_showConversationStats(context));
+                      case 'export':
+                        unawaited(_exportActiveConversation(context));
+                    }
+                  },
+                  itemBuilder: (menuContext) {
+                    final l = menuContext.l10n;
+                    return [
+                      PopupMenuItem(
+                        value: 'spells',
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.auto_awesome_outlined),
+                          title: Text(l.chatPromptSpells),
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'stats',
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.insights_rounded),
+                          title: Text(l.chatConversationStats),
+                        ),
+                      ),
+                      if (state.hasSession)
+                        PopupMenuItem(
+                          value: 'export',
+                          child: ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.ios_share_rounded),
+                            title: Text(l.chatExportConversation),
+                          ),
+                        ),
+                    ];
+                  },
+                ),
+              ],
             ),
           ),
         ],
@@ -583,6 +678,7 @@ class _ChatViewState extends State<_ChatView> {
                 onServerAction: () => _handleServerAction(context),
                 onSend: () => _send(context),
                 onPickFromGallery: () => _pickFromGallery(context),
+                onOpenPromptSpells: () => _openPromptSpells(context),
                 onCopyMessage: (message) =>
                     _handleCopyMessage(context, message),
                 onEditMessage: (message) =>
@@ -612,6 +708,7 @@ class _ChatInputOverlayScaffold extends StatefulWidget {
     required this.onServerAction,
     required this.onSend,
     required this.onPickFromGallery,
+    required this.onOpenPromptSpells,
     required this.onCopyMessage,
     required this.onEditMessage,
     required this.onDeleteMessage,
@@ -626,6 +723,7 @@ class _ChatInputOverlayScaffold extends StatefulWidget {
   final VoidCallback onServerAction;
   final VoidCallback onSend;
   final VoidCallback onPickFromGallery;
+  final VoidCallback onOpenPromptSpells;
   final Future<void> Function(ChatMessageRecord message) onCopyMessage;
   final Future<void> Function(ChatMessageRecord message) onEditMessage;
   final Future<void> Function(ChatMessageRecord message) onDeleteMessage;
@@ -677,6 +775,7 @@ class _ChatInputOverlayScaffoldState extends State<_ChatInputOverlayScaffold> {
             onServerAction: widget.onServerAction,
             onSend: widget.onSend,
             onPickFromGallery: widget.onPickFromGallery,
+            onOpenPromptSpells: widget.onOpenPromptSpells,
           ),
         ),
       ),
@@ -777,6 +876,7 @@ class _ChatInputPanel extends StatelessWidget {
     required this.onServerAction,
     required this.onSend,
     required this.onPickFromGallery,
+    required this.onOpenPromptSpells,
   });
 
   final TextEditingController controller;
@@ -784,6 +884,7 @@ class _ChatInputPanel extends StatelessWidget {
   final VoidCallback onServerAction;
   final VoidCallback onSend;
   final VoidCallback onPickFromGallery;
+  final VoidCallback onOpenPromptSpells;
 
   @override
   Widget build(BuildContext context) {
@@ -824,6 +925,7 @@ class _ChatInputPanel extends StatelessWidget {
           onSend: onSend,
           onStop: provider.cancelStreaming,
           onPickFromGallery: onPickFromGallery,
+          onOpenPromptSpells: onOpenPromptSpells,
           pendingImageAttachments: snapshot.pendingImageAttachments,
           onRemoveImageAttachment: provider.removeImageAttachment,
           modelIcon: snapshot.modelIcon,
