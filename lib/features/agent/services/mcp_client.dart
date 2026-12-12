@@ -46,6 +46,7 @@ class McpClient {
   final CancelToken _lifetime = CancelToken();
   final Map<int, Completer<Map<String, dynamic>>> _pending = {};
   StreamSubscription<ServerEvent>? _subscription;
+  Completer<void>? _streamDone;
   final Completer<Uri> _endpoint = Completer<Uri>();
   String? _sessionId;
   String _version = '2025-03-26';
@@ -143,6 +144,8 @@ class McpClient {
       await r.data?.stream.drain<void>();
       return;
     }
+    final done = Completer<void>();
+    _streamDone = done;
     _subscription = decodeServerEvents(r.data!.stream).listen(
       (e) {
         try {
@@ -161,6 +164,7 @@ class McpClient {
       },
       onError: (Object error, StackTrace stack) => _failPending(error, stack),
       onDone: () {
+        if (!done.isCompleted) done.complete();
         if (!_closed) {
           _failPending(
             StateError('MCP event stream closed'),
@@ -425,10 +429,20 @@ class McpClient {
       channel: LogChannel.agent,
       fields: _logFields,
     );
+    _lifetime.cancel('closed');
+    // Keep the SSE listener attached until Dio's cancel handler finishes
+    // closing the stream, avoiding unhandled errors on a detached controller.
+    final done = _streamDone;
+    if (done != null && !done.isCompleted) {
+      await done.future.timeout(
+        const Duration(milliseconds: 250),
+        onTimeout: () {},
+      );
+    }
     final sub = _subscription;
     _subscription = null;
+    _streamDone = null;
     await sub?.cancel();
-    _lifetime.cancel('closed');
     if (_sessionId != null && server.transport == McpTransport.streamableHttp) {
       try {
         await dio.delete<dynamic>(
