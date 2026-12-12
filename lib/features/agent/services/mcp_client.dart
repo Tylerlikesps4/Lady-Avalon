@@ -425,8 +425,10 @@ class McpClient {
       channel: LogChannel.agent,
       fields: _logFields,
     );
+    final sub = _subscription;
+    _subscription = null;
+    await sub?.cancel();
     _lifetime.cancel('closed');
-    await _subscription?.cancel();
     if (_sessionId != null && server.transport == McpTransport.streamableHttp) {
       try {
         await dio.delete<dynamic>(

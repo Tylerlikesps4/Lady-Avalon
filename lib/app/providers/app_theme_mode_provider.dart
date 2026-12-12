@@ -29,11 +29,13 @@ class AppThemeModeProvider extends ChangeNotifier {
       return;
     }
 
-    final storedValue = await _kvStorage.getString(AppPrefsKeys.themeMode);
-    final storedPreset = await _kvStorage.getString(AppPrefsKeys.themePreset);
+    final values = await Future.wait<String?>([
+      _kvStorage.getString(AppPrefsKeys.themeMode),
+      _kvStorage.getString(AppPrefsKeys.themePreset),
+    ]);
     if (_disposed) return;
-    _themeMode = _themeModeFromStorage(storedValue);
-    _themePreset = _themePresetFromStorage(storedPreset);
+    _themeMode = _themeModeFromStorage(values[0]);
+    _themePreset = _themePresetFromStorage(values[1]);
     _hasLoaded = true;
     notifyListeners();
   }

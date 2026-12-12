@@ -56,7 +56,7 @@ void main() {
     final edit = provider.updateThemeMode(ThemeMode.dark);
     prefs.pending.complete();
     await Future.wait([initial, edit]);
-    expect(prefs.reads, 1);
+    expect(prefs.reads, 2);
     expect(provider.themeMode, ThemeMode.dark);
     expect(prefs.written, 'dark');
   });
