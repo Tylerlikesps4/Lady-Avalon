@@ -100,29 +100,50 @@ jobs:
               Path("native/speech/android-arm64-v8a.json").read_text(encoding="utf-8-sig")
           )
 
-          # Extract llama.cpp .so files from the zip (handles direct .so entries or nested .tar.gz)
-          llama_blobs = {}
+          # Extract llama.cpp bundle (jniLibs + native/llama manifests + assets/bin)
+          # following build-llama-server-android.yml packaging layout.
+          extract_root = Path("/tmp/llama-bundle")
+          extract_root.mkdir(parents=True, exist_ok=True)
           with zipfile.ZipFile("/tmp/llama-jni.zip") as zf:
               for info in zf.infolist():
                   if info.is_dir():
                       continue
                   name = Path(info.filename).name
-                  if name.endswith(".so"):
-                      llama_blobs[name] = zf.read(info)
-                  elif name.endswith(".tar.gz") or name.endswith(".tgz"):
+                  if name.endswith(".tar.gz") or name.endswith(".tgz"):
                       with tarfile.open(fileobj=io.BytesIO(zf.read(info)), mode="r:gz") as tf:
-                          for member in tf.getmembers():
-                              if member.isfile() and member.name.endswith(".so"):
-                                  llama_blobs[Path(member.name).name] = tf.extractfile(member).read()
+                          tf.extractall(extract_root, filter="data")
+                  else:
+                      zf.extract(info, extract_root)
 
+          # Copy jniLibs, native/llama manifests, and assets/bin from bundle root
+          copied_libs = 0
+          for src in extract_root.rglob("*"):
+              if not src.is_file():
+                  continue
+              rel = src.relative_to(extract_root).as_posix()
+              if src.suffix == ".so":
+                  dest = jni_dir / src.name
+                  dest.write_bytes(src.read_bytes())
+                  copied_libs += 1
+              elif rel.endswith("native/llama/android-arm64-v8a.json"):
+                  Path("native/llama/android-arm64-v8a.json").write_bytes(src.read_bytes())
+              elif rel.endswith("native/llama/accelerators.android-arm64-v8a.json"):
+                  Path("native/llama/accelerators.android-arm64-v8a.json").write_bytes(src.read_bytes())
+              elif rel.endswith("native/llama/source.json"):
+                  Path("native/llama/source.json").write_bytes(src.read_bytes())
+              elif rel.endswith("assets/bin/llama_server_manifest.json"):
+                  Path("assets/bin/llama_server_manifest.json").write_bytes(src.read_bytes())
+
+          llama_manifest = json.loads(
+              Path("native/llama/android-arm64-v8a.json").read_text(encoding="utf-8-sig")
+          )
+          assert copied_libs >= len(llama_manifest["libraries"]), f"Only extracted {copied_libs} .so files"
           for entry in llama_manifest["libraries"]:
               name = entry["name"]
-              assert name in llama_blobs, f"Missing {name} in llama bundle (found {sorted(llama_blobs)})"
-              data = llama_blobs[name]
+              data = (jni_dir / name).read_bytes()
               digest = hashlib.sha256(data).hexdigest()
               assert len(data) == entry["bytes"], f"{name}: size {len(data)} != {entry['bytes']}"
               assert digest == entry["sha256"], f"{name}: sha256 {digest} != {entry['sha256']}"
-              (jni_dir / name).write_bytes(data)
               print(f"Verified llama.cpp {name} ({len(data)} bytes)")
 
           speech_entry = speech_manifest["library"]
