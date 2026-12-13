@@ -1,0 +1,330 @@
+name: Build Lady Avalon Android APK & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Release tag name (e.g. v2.0.0-avalon.1)
+        required: true
+        default: v2.0.0-avalon.1
+        type: string
+      prerelease:
+        description: Mark GitHub Release as a pre-release
+        required: true
+        default: true
+        type: boolean
+      mnn_engine_ref:
+        description: mnn_engine ref matching pubspec.yaml
+        required: true
+        default: feature/0.2.2
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk-release:
+    name: Build Android arm64-v8a APK & Publish Release
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out Lady Avalon
+        uses: actions/checkout@v4
+        with:
+          path: servllama
+
+      - name: Check out mnn_engine plugin
+        uses: actions/checkout@v4
+        with:
+          repository: ArkaneFans/mnn_engine
+          ref: ${{ inputs.mnn_engine_ref || 'feature/0.2.2' }}
+          path: mnn_engine
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter 3.35.2
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.2
+          channel: stable
+          cache: true
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Android NDK 27 and CMake 3.22.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK}" >> "$GITHUB_ENV"
+          yes | "${SDK}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "${SDK}/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;27.0.12077973" \
+            "cmake;3.22.1" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Fetch pinned llama.cpp Android arm64 JNI bundle
+        working-directory: servllama
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fSL \
+            "https://github.com/ArkaneFans/servllama/releases/download/2.0.0-alpha.6/llama-server-v1.1.1-servllama-jni.1-1579b025-android-arm64-v8a.zip" \
+            -o /tmp/llama-jni.zip
+          python3 - <<'PY'
+          import shutil
+          import zipfile
+          from pathlib import Path
+
+          jni_dir = Path("android/app/src/main/jniLibs/arm64-v8a")
+          jni_dir.mkdir(parents=True, exist_ok=True)
+          assets_bin = Path("assets/bin")
+          assets_bin.mkdir(parents=True, exist_ok=True)
+
+          with zipfile.ZipFile("/tmp/llama-jni.zip") as zf:
+              for info in zf.infolist():
+                  if info.is_dir():
+                      continue
+                  name = Path(info.filename).name
+                  if name.endswith(".so"):
+                      target = jni_dir / name
+                      with zf.open(info) as src, target.open("wb") as dst:
+                          shutil.copyfileobj(src, dst)
+                      print(f"Extracted {target}")
+                  elif name == "llama_server_manifest.json":
+                      target = assets_bin / name
+                      with zf.open(info) as src, target.open("wb") as dst:
+                          shutil.copyfileobj(src, dst)
+                      print(f"Extracted {target}")
+          PY
+
+      - name: Build pinned CrispASR offline speech library (arm64-v8a)
+        working-directory: servllama
+        shell: bash
+        run: |
+          set -euo pipefail
+          PIN="2165cb64633cc8fed8e04c6002332809860b245e"
+          SRC="$(pwd)/native-cache/CrispASR"
+          BUILD="$(pwd)/native-cache/build-crisp-android"
+          NDK="${ANDROID_SDK_ROOT}/ndk/27.0.12077973"
+          CMAKE="${ANDROID_SDK_ROOT}/cmake/3.22.1/bin/cmake"
+          NINJA="${ANDROID_SDK_ROOT}/cmake/3.22.1/bin/ninja"
+          LLVM="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+
+          mkdir -p "$(dirname "$SRC")"
+          git clone --no-checkout https://github.com/CrispStrobe/CrispASR.git "$SRC"
+          git -C "$SRC" checkout --detach "$PIN"
+          git -C "$SRC" submodule update --init ggml third_party/c2pa-audio
+          git -C "$SRC" apply --ignore-space-change "$(pwd)/native/speech/upstream-paths.patch"
+
+          "$CMAKE" -S "$(pwd)/native/speech" -B "$BUILD" -G Ninja \
+            "-DCMAKE_MAKE_PROGRAM=$NINJA" \
+            "-DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake" \
+            "-DCRISPASR_SOURCE=$SRC" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-28 \
+            -DANDROID_STL=c++_static \
+            -DCMAKE_BUILD_TYPE=Release
+          "$CMAKE" --build "$BUILD" --target crispasr-lib -j "$(nproc)"
+
+          DEST="$(pwd)/android/app/src/main/jniLibs/arm64-v8a"
+          mkdir -p "$DEST"
+          LIB="${DEST}/libservllama_crispasr.so"
+          cp "${BUILD}/crispasr/src/libservllama_crispasr.so" "$LIB"
+          "${LLVM}/llvm-strip" --strip-unneeded "$LIB"
+
+          python3 - "$LIB" "$SRC" "$LLVM" <<'PY'
+          import hashlib, json, re, subprocess, sys
+          from pathlib import Path
+
+          lib = Path(sys.argv[1])
+          src = Path(sys.argv[2])
+          llvm = Path(sys.argv[3])
+
+          dyn = subprocess.check_output([str(llvm / "llvm-readelf"), "-d", str(lib)], text=True)
+          needed = re.findall(r"Shared library: \[(.+?)\]", dyn)
+          allowed = {"libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so", "libmediandk.so"}
+          bad = set(needed) - allowed
+          assert not bad, f"Unexpected speech deps: {bad}"
+
+          segs = subprocess.check_output([str(llvm / "llvm-readelf"), "-lW", str(lib)], text=True)
+          for line in segs.splitlines():
+              if re.match(r"^\s*LOAD\s", line):
+                  assert re.search(r"0x4000\s*$", line), f"Not 16 KiB aligned: {line}"
+
+          syms = subprocess.check_output([str(llvm / "llvm-nm"), "-D", "--defined-only", str(lib)], text=True)
+          for s in ("crispasr_session_open", "crispasr_session_transcribe", "crispasr_session_synthesize", "crispasr_c2pa_sign"):
+              assert s in syms, f"Missing symbol: {s}"
+
+          ggml_rev = subprocess.check_output(["git", "-C", str(src / "ggml"), "rev-parse", "HEAD"], text=True).strip()
+          c2pa_rev = subprocess.check_output(["git", "-C", str(src / "third_party/c2pa-audio"), "rev-parse", "HEAD"], text=True).strip()
+          digest = hashlib.sha256(lib.read_bytes()).hexdigest()
+          manifest = {
+              "schemaVersion": 1,
+              "source": {
+                  "repository": "https://github.com/CrispStrobe/CrispASR",
+                  "commit": "2165cb64633cc8fed8e04c6002332809860b245e",
+                  "version": "0.8.37",
+                  "ggml": ggml_rev,
+                  "c2pa": c2pa_rev,
+              },
+              "build": {
+                  "abi": "arm64-v8a",
+                  "ndk": "27.0.12077973",
+                  "minSdk": 28,
+                  "stl": "c++_static",
+                  "openmp": False,
+                  "pageSize": 16384,
+                  "exportedSymbols": "crispasr_*",
+                  "c2pa": True,
+              },
+              "library": {
+                  "name": "libservllama_crispasr.so",
+                  "bytes": lib.stat().st_size,
+                  "sha256": digest,
+                  "needed": needed,
+              },
+          }
+          Path("native/speech/android-arm64-v8a.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          print(f"Verified {lib.name} ({lib.stat().st_size} bytes, sha256={digest})")
+          PY
+
+      - name: Prepare Flutter dependencies and build arm64-v8a release APK
+        working-directory: servllama
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          Path("pubspec_overrides.yaml").write_text(
+              "dependency_overrides:\n  mnn_engine:\n    path: ../mnn_engine\n",
+              encoding="utf-8",
+          )
+          PY
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64
+
+      - name: Audit APK native libraries, ABIs, and hashes
+        working-directory: servllama
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tool/verify_android_bundle.py \
+            build/app/outputs/flutter-apk/app-release.apk \
+            --output bundle-audit.json
+
+      - name: Package release assets
+        id: pkg
+        working-directory: servllama
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            IS_PRE="true"
+            if [[ ! "$TAG" =~ (alpha|beta|rc|avalon|pre) ]]; then
+              IS_PRE="false"
+            fi
+          else
+            TAG="${{ inputs.tag_name }}"
+            IS_PRE="${{ inputs.prerelease }}"
+          fi
+          APK_NAME="Lady-Avalon-${TAG}-arm64-v8a.apk"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/${APK_NAME}"
+          cp bundle-audit.json "dist/bundle-audit.json"
+          (cd dist && sha256sum "${APK_NAME}" > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "prerelease=${IS_PRE}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lady-avalon-${{ steps.pkg.outputs.tag }}-arm64-v8a
+          path: servllama/dist/*
+
+      - name: Publish GitHub Release
+        working-directory: servllama
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.pkg.outputs.tag }}"
+          IS_PRE="${{ steps.pkg.outputs.prerelease }}"
+          APK_NAME="${{ steps.pkg.outputs.apk_name }}"
+          SHA="$(awk '{print $1}' dist/SHA256SUMS.txt)"
+
+          python3 - "$TAG" "$APK_NAME" "$SHA" <<'PY'
+          import sys, textwrap
+          from pathlib import Path
+
+          tag, apk_name, sha = sys.argv[1], sys.argv[2], sys.argv[3]
+          notes = textwrap.dedent(f"""\
+          ## Lady Avalon {tag} (Prototype Merlin)
+
+          An enhanced Android ARM64 AI workspace forked from [ServLlama](https://github.com/ArkaneFans/servllama) — installs side-by-side (`com.tylerlikesps4.ladyavalon`).
+
+          ### Included Engines & Runtime
+          - **llama.cpp** (`v1.1.1+servllama-jni.1`, CPU + Hexagon JNI) for GGUF models & vision `mmproj`
+          - **MNN** (`mnn_engine 0.2.2`, CPU / OpenCL / Vulkan) for MNN directory models
+          - **Offline Voice Workshop** (`sherpa-onnx` + pinned `CrispASR 0.8.37`) for on-device ASR & TTS
+          - Audited with `tool/verify_android_bundle.py` (16 KiB ELF LOAD alignment, dependency closure & SHA-256 verification)
+
+          ### Highlights in Lady Avalon
+          - **4 Selectable Material 3 Theme Palettes:** *Garden of Avalon* (default), *Tower of Stars*, *Proto Tea*, and *Classic Indigo*
+          - **15 Provider Presets:** OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, xAI (Grok), Mistral AI, Groq, Moonshot (Kimi), Alibaba Cloud (Qwen), SiliconFlow, Zhipu AI (GLM), Together AI, Ollama, and LM Studio
+          - **3 New Offline Built-In Agent Tools:** Scientific Calculator, Unit Converter, and Cryptographically Fair Dice/Random
+          - **Configurable Search Services:** Tavily, SearXNG, Bing, and DuckDuckGo with per-chat search toggle
+          - **5 One-Tap Assistant Persona Templates** + **Avalon Prompt Spells** (8 built-in + custom saved)
+          - **Conversation Export (Markdown / JSON)** + **CJK-aware Token & Context-Budget Stats**
+
+          ### Verification
+          - **APK:** `{apk_name}`
+          - **SHA-256:** `{sha}`
+          - **Requirements:** Android 9+ (API 28+), 64-bit ARM (`arm64-v8a`)
+          """)
+          Path("/tmp/release-notes.md").write_text(notes, encoding="utf-8")
+          PY
+
+          PRE_FLAG=""
+          if [[ "${IS_PRE}" == "true" ]]; then
+            PRE_FLAG="--prerelease"
+          fi
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release edit "${TAG}" \
+              --title "Lady Avalon ${TAG}" \
+              --notes-file /tmp/release-notes.md \
+              ${PRE_FLAG}
+            gh release upload "${TAG}" \
+              "dist/${APK_NAME}" \
+              "dist/SHA256SUMS.txt" \
+              "dist/bundle-audit.json" \
+              --clobber
+          else
+            gh release create "${TAG}" \
+              "dist/${APK_NAME}" \
+              "dist/SHA256SUMS.txt" \
+              "dist/bundle-audit.json" \
+              --target "${GITHUB_SHA}" \
+              --title "Lady Avalon ${TAG}" \
+              --notes-file /tmp/release-notes.md \
+              ${PRE_FLAG}
+          fi
