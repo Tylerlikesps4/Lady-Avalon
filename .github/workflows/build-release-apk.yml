@@ -110,97 +110,31 @@ jobs:
                       print(f"Extracted {target}")
           PY
 
-      - name: Build pinned CrispASR offline speech library (arm64-v8a)
+      - name: Fetch pinned CrispASR offline speech library (arm64-v8a, SHA-256 verified)
         working-directory: servllama
         shell: bash
         run: |
           set -euo pipefail
-          PIN="2165cb64633cc8fed8e04c6002332809860b245e"
-          SRC="$(pwd)/native-cache/CrispASR"
-          BUILD="$(pwd)/native-cache/build-crisp-android"
-          NDK="${ANDROID_SDK_ROOT}/ndk/27.0.12077973"
-          CMAKE="${ANDROID_SDK_ROOT}/cmake/3.22.1/bin/cmake"
-          NINJA="${ANDROID_SDK_ROOT}/cmake/3.22.1/bin/ninja"
-          LLVM="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin"
-
-          mkdir -p "$(dirname "$SRC")"
-          git clone --no-checkout https://github.com/CrispStrobe/CrispASR.git "$SRC"
-          git -C "$SRC" checkout --detach "$PIN"
-          git -C "$SRC" submodule update --init ggml third_party/c2pa-audio
-          git -C "$SRC" apply --ignore-space-change "$(pwd)/native/speech/upstream-paths.patch"
-
-          "$CMAKE" -S "$(pwd)/native/speech" -B "$BUILD" -G Ninja \
-            "-DCMAKE_MAKE_PROGRAM=$NINJA" \
-            "-DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake" \
-            "-DCRISPASR_SOURCE=$SRC" \
-            -DANDROID_ABI=arm64-v8a \
-            -DANDROID_PLATFORM=android-28 \
-            -DANDROID_STL=c++_static \
-            -DCMAKE_BUILD_TYPE=Release
-          "$CMAKE" --build "$BUILD" --target crispasr-lib -j "$(nproc)"
-
-          DEST="$(pwd)/android/app/src/main/jniLibs/arm64-v8a"
-          mkdir -p "$DEST"
-          LIB="${DEST}/libservllama_crispasr.so"
-          cp "${BUILD}/crispasr/src/libservllama_crispasr.so" "$LIB"
-          "${LLVM}/llvm-strip" --strip-unneeded "$LIB"
-
-          python3 - "$LIB" "$SRC" "$LLVM" <<'PY'
-          import hashlib, json, re, subprocess, sys
+          curl -fSL \
+            "https://github.com/ArkaneFans/servllama/releases/download/2.0.0-alpha.6/app-release.apk" \
+            -o /tmp/upstream-alpha6.apk
+          python3 - <<'PY'
+          import hashlib, json, zipfile
           from pathlib import Path
 
-          lib = Path(sys.argv[1])
-          src = Path(sys.argv[2])
-          llvm = Path(sys.argv[3])
+          manifest = json.loads(Path("native/speech/android-arm64-v8a.json").read_text(encoding="utf-8-sig"))
+          pinned = manifest["library"]
+          dest = Path("android/app/src/main/jniLibs/arm64-v8a") / pinned["name"]
+          dest.parent.mkdir(parents=True, exist_ok=True)
 
-          dyn = subprocess.check_output([str(llvm / "llvm-readelf"), "-d", str(lib)], text=True)
-          needed = re.findall(r"Shared library: \[(.+?)\]", dyn)
-          allowed = {"libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so", "libmediandk.so"}
-          bad = set(needed) - allowed
-          assert not bad, f"Unexpected speech deps: {bad}"
+          with zipfile.ZipFile("/tmp/upstream-alpha6.apk") as zf:
+              data = zf.read(f"lib/arm64-v8a/{pinned['name']}")
 
-          segs = subprocess.check_output([str(llvm / "llvm-readelf"), "-lW", str(lib)], text=True)
-          for line in segs.splitlines():
-              if re.match(r"^\s*LOAD\s", line):
-                  assert re.search(r"0x4000\s*$", line), f"Not 16 KiB aligned: {line}"
-
-          syms = subprocess.check_output([str(llvm / "llvm-nm"), "-D", "--defined-only", str(lib)], text=True)
-          for s in ("crispasr_session_open", "crispasr_session_transcribe", "crispasr_session_synthesize", "crispasr_c2pa_sign"):
-              assert s in syms, f"Missing symbol: {s}"
-
-          ggml_rev = subprocess.check_output(["git", "-C", str(src / "ggml"), "rev-parse", "HEAD"], text=True).strip()
-          c2pa_rev = subprocess.check_output(["git", "-C", str(src / "third_party/c2pa-audio"), "rev-parse", "HEAD"], text=True).strip()
-          digest = hashlib.sha256(lib.read_bytes()).hexdigest()
-          manifest = {
-              "schemaVersion": 1,
-              "source": {
-                  "repository": "https://github.com/CrispStrobe/CrispASR",
-                  "commit": "2165cb64633cc8fed8e04c6002332809860b245e",
-                  "version": "0.8.37",
-                  "ggml": ggml_rev,
-                  "c2pa": c2pa_rev,
-              },
-              "build": {
-                  "abi": "arm64-v8a",
-                  "ndk": "27.0.12077973",
-                  "minSdk": 28,
-                  "stl": "c++_static",
-                  "openmp": False,
-                  "pageSize": 16384,
-                  "exportedSymbols": "crispasr_*",
-                  "c2pa": True,
-              },
-              "library": {
-                  "name": "libservllama_crispasr.so",
-                  "bytes": lib.stat().st_size,
-                  "sha256": digest,
-                  "needed": needed,
-              },
-          }
-          Path("native/speech/android-arm64-v8a.json").write_text(
-              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-          )
-          print(f"Verified {lib.name} ({lib.stat().st_size} bytes, sha256={digest})")
+          digest = hashlib.sha256(data).hexdigest()
+          assert len(data) == pinned["bytes"], f"Size mismatch: {len(data)} != {pinned['bytes']}"
+          assert digest == pinned["sha256"], f"SHA-256 mismatch: {digest} != {pinned['sha256']}"
+          dest.write_bytes(data)
+          print(f"Verified pinned {dest} ({len(data)} bytes, sha256={digest})")
           PY
 
       - name: Prepare Flutter dependencies and build arm64-v8a release APK
