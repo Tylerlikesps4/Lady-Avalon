@@ -75,42 +75,7 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      - name: Fetch pinned llama.cpp Android arm64 JNI bundle
-        working-directory: servllama
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl -fSL \
-            "https://github.com/ArkaneFans/servllama/releases/download/2.0.0-alpha.6/llama-server-v1.1.1-servllama-jni.1-1579b025-android-arm64-v8a.zip" \
-            -o /tmp/llama-jni.zip
-          python3 - <<'PY'
-          import shutil
-          import zipfile
-          from pathlib import Path
-
-          jni_dir = Path("android/app/src/main/jniLibs/arm64-v8a")
-          jni_dir.mkdir(parents=True, exist_ok=True)
-          assets_bin = Path("assets/bin")
-          assets_bin.mkdir(parents=True, exist_ok=True)
-
-          with zipfile.ZipFile("/tmp/llama-jni.zip") as zf:
-              for info in zf.infolist():
-                  if info.is_dir():
-                      continue
-                  name = Path(info.filename).name
-                  if name.endswith(".so"):
-                      target = jni_dir / name
-                      with zf.open(info) as src, target.open("wb") as dst:
-                          shutil.copyfileobj(src, dst)
-                      print(f"Extracted {target}")
-                  elif name == "llama_server_manifest.json":
-                      target = assets_bin / name
-                      with zf.open(info) as src, target.open("wb") as dst:
-                          shutil.copyfileobj(src, dst)
-                      print(f"Extracted {target}")
-          PY
-
-      - name: Fetch pinned CrispASR offline speech library (arm64-v8a, SHA-256 verified)
+      - name: Fetch pinned llama.cpp and CrispASR arm64 native libraries (SHA-256 verified)
         working-directory: servllama
         shell: bash
         run: |
@@ -122,19 +87,32 @@ jobs:
           import hashlib, json, zipfile
           from pathlib import Path
 
-          manifest = json.loads(Path("native/speech/android-arm64-v8a.json").read_text(encoding="utf-8-sig"))
-          pinned = manifest["library"]
-          dest = Path("android/app/src/main/jniLibs/arm64-v8a") / pinned["name"]
-          dest.parent.mkdir(parents=True, exist_ok=True)
+          jni_dir = Path("android/app/src/main/jniLibs/arm64-v8a")
+          jni_dir.mkdir(parents=True, exist_ok=True)
+
+          llama_manifest = json.loads(
+              Path("native/llama/android-arm64-v8a.json").read_text(encoding="utf-8-sig")
+          )
+          speech_manifest = json.loads(
+              Path("native/speech/android-arm64-v8a.json").read_text(encoding="utf-8-sig")
+          )
+          pinned_libs = [
+              *llama_manifest["libraries"],
+              speech_manifest["library"],
+          ]
 
           with zipfile.ZipFile("/tmp/upstream-alpha6.apk") as zf:
-              data = zf.read(f"lib/arm64-v8a/{pinned['name']}")
+              for entry in pinned_libs:
+                  name = entry["name"]
+                  data = zf.read(f"lib/arm64-v8a/{name}")
+                  digest = hashlib.sha256(data).hexdigest()
+                  assert len(data) == entry["bytes"], f"{name}: size {len(data)} != {entry['bytes']}"
+                  assert digest == entry["sha256"], f"{name}: sha256 {digest} != {entry['sha256']}"
+                  dest = jni_dir / name
+                  dest.write_bytes(data)
+                  print(f"Verified pinned {name} ({len(data)} bytes)")
 
-          digest = hashlib.sha256(data).hexdigest()
-          assert len(data) == pinned["bytes"], f"Size mismatch: {len(data)} != {pinned['bytes']}"
-          assert digest == pinned["sha256"], f"SHA-256 mismatch: {digest} != {pinned['sha256']}"
-          dest.write_bytes(data)
-          print(f"Verified pinned {dest} ({len(data)} bytes, sha256={digest})")
+          print(f"Total verified pinned native libraries: {len(pinned_libs)}")
           PY
 
       - name: Prepare Flutter dependencies and build arm64-v8a release APK
